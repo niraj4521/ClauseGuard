@@ -1,0 +1,12 @@
+﻿c1 payment          high   flags=['payment is due in more than 60 days (for example 90 or 120 days)'] meets=False attempts=2
+    critic: approved grounded=True | Payment due in 90 days exceeds preferred 60-day limit
+c2 termination      high   flags=['one party may terminate without notice', 'one party must give a longer notice period than the other, or more than 90 days (for example 180 days)'] meets=False attempts=2
+    critic: approved grounded=True | Termination clause has 2 red flags: 1 party terminates without notice and 1 party requires 180-day notice with fees
+c3 liability        high   flags=['liability is unlimited', 'liability includes indirect or consequential damages'] meets=False attempts=2
+    critic: revise grounded=True | A second reviewer also matched red flag(s) [1, 2]. Re-check them against the clause text. Unlimited liability includes indirect/consequential damages, no cap
+c4 auto_renewal     high   flags=['renewal term is longer than 12 months (for example 3 years)', 'cancellation notice is longer than 60 days (for example 90 or 120 days)'] meets=False attempts=2
+    critic: revise grounded=False | A second reviewer did not match red flag(s) [2]. Re-check them. Renewal term 3 years exceeds preferred 12 months
+c5 confidentiality  high   flags=['confidentiality lasts less than 1 year after termination (for example 6 months)'] meets=True attempts=2
+    critic: revise grounded=True | A second reviewer also matched red flag(s) [1]. Re-check them against the clause text. Confidentiality period too short (6 months < 2 years).
+c6 governing_law    high   flags=['jurisdiction is chosen or controlled by only one party'] meets=False attempts=2
+    critic: revise grounded=True | A second reviewer also matched red flag(s) [1]. Re-check them against the clause text. Governing law chosen solely by Provider violates neutral requirement

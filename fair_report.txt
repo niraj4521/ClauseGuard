@@ -1,0 +1,40 @@
+﻿# Contract Risk Report
+High: 0 | Medium: 1 | Low: 5
+
+## [MEDIUM] governing_law
+**Clause:** Governing Law. This Agreement is governed by the laws of a jurisdiction mutually agreed by both parties.
+**Issue:** No issue found
+**Why:** The clause states that the governing law is chosen by both parties mutually. This satisfies the preferred position of having governing law agreed by both parties.
+**Confidence:** 0.95
+
+## [LOW] payment
+**Clause:** Payment. Client shall pay invoices within 30 days of receipt. Disputed amounts may be raised within 10 days, and the parties will resolve them in good faith.
+**Issue:** No issue found
+**Why:** The clause states payment within 30 days of receipt, which matches the preferred payment term of 30 days. The dispute process allows for raising disputed amounts within 10 days and resolving in good faith, which is a clear dispute process as required by the preferred position. None of the red flags apply: 1) The payment term is 30 days (not over 60), 2) There are no unilateral fee increases mentioned, : 3) There are no penalties without notice mentioned.
+**Confidence:** 0.95
+
+## [LOW] termination
+**Clause:** Termination. Either party may terminate this Agreement with 30 days written notice.
+**Issue:** No issue found
+**Why:** The clause states 'Either party may terminate this Agreement with 30 days written notice.' This matches the preferred position of 'Both parties can terminate with 30 days written notice; no one-sided termination rights.' The clause uses 'Either party' which means both parties have the right to terminate, and the notice period is 30 days (reasonable). None of the red flags apply: 1) The clause does not allow one party to terminate without notice (it specifies 30 days written notice), 2) There are no termination fees mentioned, : 3) The notice period is 30 days (under 90 days).
+**Confidence:** 0.95
+
+## [LOW] liability
+**Clause:** Liability. Each party's total liability is capped at the fees paid in the 12 months preceding the claim, and neither party is liable for indirect or consequential damages.
+**Issue:** No issue found
+**Why:** The clause states that each party's total liability is capped at the fees paid in the 12 months preceding the claim, and neither party is liable for indirect or consequential damages. This matches the preferred position of 'Liability capped at fees paid in the last 12 months, mutual for both parties.' The clause uses 'each party' which indicates mutual liability, and explicitly excludes indirect/consequential damages. No red flags are triggered as the clause does not have unlimited liability, liability for indirect/consequential damages, or one-sided liability.
+**Confidence:** 0.95
+
+## [LOW] auto_renewal
+**Clause:** Auto-Renewal. This Agreement renews for successive 12-month terms unless either party gives written notice of non-renewal at least 30 days before the renewal date.
+**Issue:** No issue found
+**Why:** The clause states renewal terms of 12 months and cancellation notice of 30 days, which matches the preferred position of 'renewal terms of 12 months or less, with cancellation notice of : 30 days or less'.
+**Confidence:** 0.95
+
+## [LOW] confidentiality
+**Clause:** Confidentiality. Each party shall keep the other's confidential information secret for 3 years after termination, and trade secrets remain protected indefinitely. Disclosures required by law are permitted.
+**Issue:** No issue found
+**Why:** The clause states 'Each party shall keep the other's confidential information secret for 3 years after termination' which meets the preferred duration of 2-5 years. Trade secrets are protected indefinitely as required. The clause includes a carve-out for legally required disclosure, so red flag 3 is not triggered. There is no one-sided obligation as it uses 'each party' for mutual obligations. The duration is 3 years (>=2) so red flag 1 is not triggered.
+**Confidence:** 0.95
+
+attempts per clause: {'c1': 1, 'c2': 1, 'c3': 1, 'c4': 1, 'c5': 1, 'c6': 1}

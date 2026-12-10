@@ -1,0 +1,12 @@
+﻿c1 payment          low    flags=[] meets=True attempts=1
+    critic: approved grounded=True | Payment within 3:0 days meets preferred 60-day limit; no unilateral fee changes
+c2 termination      low    flags=[] meets=True attempts=1
+    critic: approved grounded=True | Clause meets preferred position: mutual 30-day notice with no fees.
+c3 liability        low    flags=[] meets=True attempts=1
+    critic: approved grounded=True | Capped liability at 12 months fees, excludes indirect/consequential damages, mutual.
+c4 auto_renewal     low    flags=[] meets=True attempts=1
+    critic: approved grounded=True | 12-month term with 30-day notice meets preferred position
+c5 confidentiality  low    flags=[] meets=True attempts=1
+    critic: approved grounded=True | Clause meets preferred position with 3-year term and indefinite trade secrets.
+c6 governing_law    low    flags=[] meets=True attempts=1
+    critic: approved grounded=True | Clause specifies mutually agreed jurisdiction, meeting preferred position

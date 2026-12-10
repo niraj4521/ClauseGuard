@@ -1,0 +1,41 @@
+day 1 
+llm call using get_llm(), and smoke test for structured output 
+our project main purpose is to use the LLM API for semantic search in document and retrieving small trap 
+that can compared with a query and using vector space model we can retrieve the most relevant document 
+
+
+#CAUD: Contract Understanding Atticus Dataset
+        '''clauses like Renewal Term, Notice Period to Terminate Renewal, and Cap on 
+        Liability map cleanly to the kinds of operational traps small businesses 
+        overlook—giving you a concrete benchmark to measure extraction F1 and 
+        risk-label agreement without hand-wavy claims.'''
+    
+
+Step 1: Parse & Map (Clause Extraction)
+
+
+Step 2: Playbook RAG Check
+        till now token limit is of 60k chars.
+        next future work can be chunked extraction 
+
+
+Step 3: Critic Node
+        PARENT GRAPH
+                extract_clauses ──(error)──► END
+                │
+                └─ fan_out: one Send per clause
+                 ▼
+                review_clause  ◄── runs the per-clause subgraph (below)
+                ▼
+                compile_report ──► END
+
+        PER-CLAUSE SUBGRAPH (own small state)
+               assess ──► critic ──┬─ revise & attempts < 2 ──► assess (with feedback)
+                                   └─ approved / max attempts ──► END
+
+
+Step 4: Human Approval & Report(Human-in-the-loop)
+        POST /reviews (file) ──► validate + parse ──► 202 {review_id}
+                └─ background: extract → review clauses → human_approval ⏸ (interrupt)
+        GET  /reviews/{id}   ──► status, plus pending findings when awaiting approval
+        POST /reviews/{id}/decision {approved, comment} ──► resume ──► report (or rejected)

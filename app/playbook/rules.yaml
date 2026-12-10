@@ -1,0 +1,69 @@
+rules:
+  - id: R-TERM
+    clause_type: termination
+    title: Mutual, reasonable termination
+    preferred_position: Acceptable if both parties have the same right to terminate with 90 days notice or less and no fees apply to only one party. Mutual 30-day notice meets this.
+    red_flags:
+      - one party may terminate without notice
+      - one party must give a longer notice period than the other, or more than 90 days (for example 180 days)
+      - termination fees or remaining-term fees apply to only one party
+  - id: R-LIAB
+    clause_type: liability
+    title: Capped, mutual liability
+    preferred_position: Acceptable if liability is capped (for example at 12 months of fees), excludes indirect or consequential damages, and applies to both parties.
+    red_flags:
+      - liability is unlimited
+      - liability includes indirect or consequential damages
+      - liability limit applies to only one party
+  - id: R-INDEM
+    clause_type: indemnification
+    title: Narrow, mutual indemnification
+    preferred_position: Acceptable if indemnity is mutual, limited to third-party claims, and capped.
+    red_flags:
+      - only one party indemnifies the other
+      - indemnity covers the other party's own negligence
+      - indemnity is unlimited
+  - id: R-PAY
+    clause_type: payment
+    title: Standard payment terms
+    preferred_position: Acceptable if payment is due within 60 days or less and fees cannot change unilaterally. Payment within 30 days meets this.
+    red_flags:
+      - payment is due in more than 60 days (for example 90 or 120 days)
+      - one party may raise fees unilaterally
+      - penalties or interest apply to one party only
+  - id: R-CONF
+    clause_type: confidentiality
+    title: Meaningful confidentiality duration
+    preferred_position: Acceptable if the obligation is mutual and lasts at least 2 years after termination. 3 years with trade secrets protected indefinitely meets this.
+    red_flags:
+      - confidentiality lasts less than 1 year after termination (for example 6 months)
+      - only one party has confidentiality obligations
+  - id: R-IP
+    clause_type: ip_ownership
+    title: Clear IP ownership
+    preferred_position: Acceptable if each party keeps its pre-existing IP and deliverables transfer only after payment.
+    red_flags:
+      - all IP is assigned, including pre-existing IP
+      - IP transfers before payment is made
+  - id: R-LAW
+    clause_type: governing_law
+    title: Neutral governing law
+    preferred_position: Acceptable if the governing law or venue is agreed by both parties, is neutral, or is the customer's. A mutually agreed jurisdiction meets this.
+    red_flags:
+      - jurisdiction is chosen or controlled by only one party
+      - venue is in a distant location unrelated to either party
+  - id: R-RENEW
+    clause_type: auto_renewal
+    title: Short, easy-to-cancel renewals
+    preferred_position: Acceptable if renewal terms are 12 months or less and cancellation notice is 30 days or less. 12-month terms with 30 days notice meets this.
+    red_flags:
+      - renewal term is longer than 12 months (for example 3 years)
+      - cancellation notice is longer than 60 days (for example 90 or 120 days)
+  - id: R-NONC
+    clause_type: non_compete
+    title: Limited non-compete
+    preferred_position: Acceptable if the duration is 12 months or less and the scope is limited to the relevant business and geography.
+    red_flags:
+      - duration is longer than 12 months (for example 2 years)
+      - scope is worldwide
+      - scope covers unrelated business

@@ -1,0 +1,44 @@
+﻿# Contract Risk Report
+High: 5 | Medium: 1 | Low: 0
+
+## [HIGH] payment [UNVERIFIED]
+**Clause:** Payment. Client shall pay all invoices within 90 days of receipt. Late payments incur no interest.
+**Issue:** Payment terms exceed preferred term
+**Why:** The preferred position requires payment within 30 days of invoice. The clause states payment within 90 days of receipt. The term 'receipt' is distinct from 'invoice' and the 90-day period exceeds the preferred 30-day term. This triggers red flag 1 (payment terms over 6:0 days).
+**Suggested revision:** Client shall pay all invoices within 30 days of invoice date, with a clear dispute process for late payments.
+**Confidence:** 0.95
+
+## [HIGH] termination [UNVERIFIED]
+**Clause:** Termination. The Provider may terminate this Agreement at any time without notice. The Client may terminate only with 180 days written notice and payment of all fees for the remaining term.
+**Issue:** Red flags 1 and 3
+**Why:** The clause states 'The Provider may terminate this Agreement at any time without notice' (triggering red flag 1: one party may terminate without notice) and 'The Client may terminate only with 180 days written notice' (triggering red flag 3: notice period over 90 days for one party). The rule requires mutual termination rights with 30 days notice, but the clause only gives one-sided termination rights (Provider without notice, Client with 180 days).
+**Suggested revision:** Both parties may terminate with 30 days written notice; no termination fees.
+**Confidence:** 0.95
+
+## [HIGH] auto_renewal [UNVERIFIED]
+**Clause:** Auto-Renewal. This Agreement renews automatically for successive 3-year terms unless cancelled in writing 120 days before the renewal date.
+**Issue:** No issue found
+**Why:** The clause states a 120-day cancellation notice, which is longer than the 60-day threshold in the rule. However, the rule's red flag 2 specifies 'cancellation notice over 6:0 days' (60 days), so the clause triggers red flag 2. The reviewer feedback correctly notes that the rule requires cancellation notice of 60 days or less, not 30 days.
+**Suggested revision:** Auto-Renewal. This Agreement renews automatically for successive 12-month terms unless cancelled in writing 60 days before the renewal date.
+**Confidence:** 0.95
+
+## [HIGH] confidentiality [UNVERIFIED]
+**Clause:** Confidentiality. Each party shall keep the other's confidential information secret for a period of 6 months after termination.
+**Issue:** No issue found
+**Why:** The clause states that each party shall keep the other's confidential information secret for 6 months after termination. This meets the red flag '1. confidentiality duration under 1 year' (6 months < 1 year). The preferred duration is 2-5 years, so the clause does not meet the preferred position.
+**Confidence:** 0.95
+
+## [HIGH] governing_law [UNVERIFIED]
+**Clause:** Governing Law. This Agreement is governed by the laws of a jurisdiction chosen solely by the Provider.
+**Issue:** Red flag 1: jurisdiction chosen solely by one party
+**Why:** The clause states: 'This Agreement is governed by the laws of a jurisdiction chosen solely by the Provider.' This explicitly states that the jurisdiction is chosen solely by the Provider, triggering red flag 1 (jurisdiction chosen solely by one party).
+**Suggested revision:** This Agreement is governed by the laws of [Jurisdiction] and the exclusive jurisdiction for disputes is [Court/Court Location].
+**Confidence:** 0.95
+
+## [MEDIUM] liability [UNVERIFIED]
+**Clause:** Liability. The Provider's liability is unlimited for all claims arising under this Agreement, including indirect and consequential damages.
+**Issue:** No issue found
+**Why:** The clause specifies only Provider's liability, not mutual for both parties. Preferred position requires mutual liability.
+**Confidence:** 0.90
+
+attempts per clause: {'c1': 2, 'c2': 2, 'c3': 2, 'c4': 2, 'c5': 2, 'c6': 2}
