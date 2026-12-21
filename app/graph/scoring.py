@@ -15,13 +15,14 @@ def resolve_flags(draft: FindingDraft, rule: PlaybookRule | None) -> list[str]:
     return [rule.red_flags[n - 1] for n in sorted(_valid(draft.matched_flag_numbers, rule))]
 
 
-def derive_risk(matched: list[str], meets_preferred: bool) -> RiskLevel:
+def derive_risk(matched: list[str], meets_preferred: bool, has_rule: bool = True) -> RiskLevel:
+    if not has_rule:
+        return RiskLevel.MEDIUM  # no playbook basis: never declare safe, route to a human
     if matched:
         return RiskLevel.HIGH
     if meets_preferred:
         return RiskLevel.LOW
     return RiskLevel.MEDIUM
-
 
 def reconcile(
     finding: Finding, draft: CriticDraft, rule: PlaybookRule | None

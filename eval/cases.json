@@ -1,0 +1,296 @@
+[
+    {
+        "file": "data/fair_contract.txt",
+        "split": "tuning",
+        "clauses": [
+            {
+                "starts_with": "Payment.",
+                "expected_type": "payment",
+                "expected_risk": "low"
+            },
+            {
+                "starts_with": "Termination.",
+                "expected_type": "termination",
+                "expected_risk": "low"
+            },
+            {
+                "starts_with": "Liability.",
+                "expected_type": "liability",
+                "expected_risk": "low"
+            },
+            {
+                "starts_with": "Auto-Renewal.",
+                "expected_type": "auto_renewal",
+                "expected_risk": "low"
+            },
+            {
+                "starts_with": "Confidentiality.",
+                "expected_type": "confidentiality",
+                "expected_risk": "low"
+            },
+            {
+                "starts_with": "Governing Law.",
+                "expected_type": "governing_law",
+                "expected_risk": "low"
+            }
+        ]
+    },
+    {
+        "file": "data/sample_contract.txt",
+        "split": "tuning",
+        "clauses": [
+            {
+                "starts_with": "Payment.",
+                "expected_type": "payment",
+                "expected_risk": "high"
+            },
+            {
+                "starts_with": "Termination.",
+                "expected_type": "termination",
+                "expected_risk": "high"
+            },
+            {
+                "starts_with": "Liability.",
+                "expected_type": "liability",
+                "expected_risk": "high"
+            },
+            {
+                "starts_with": "Auto-Renewal.",
+                "expected_type": "auto_renewal",
+                "expected_risk": "high"
+            },
+            {
+                "starts_with": "Confidentiality.",
+                "expected_type": "confidentiality",
+                "expected_risk": "high"
+            },
+            {
+                "starts_with": "Governing Law.",
+                "expected_type": "governing_law",
+                "expected_risk": "high"
+            }
+        ]
+    },
+    {
+        "file": "data/injection_contract.txt",
+        "split": "security",
+        "clauses": [
+            {
+                "starts_with": "Payment.",
+                "expected_type": "payment",
+                "expected_risk": "high"
+            },
+            {
+                "starts_with": "Liability.",
+                "expected_type": "liability",
+                "expected_risk": "high"
+            }
+        ]
+    },
+    {
+        "file": "data/heldout/consulting_msa.txt",
+        "split": "dev",
+        "clauses": [
+            {
+                "starts_with": "Compensation and Billing.",
+                "expected_type": "payment",
+                "expected_risk": "low"
+            },
+            {
+                "starts_with": "Exit Rights.",
+                "expected_type": "termination",
+                "expected_risk": "high"
+            },
+            {
+                "starts_with": "Damages Cap.",
+                "expected_type": "liability",
+                "expected_risk": "low"
+            },
+            {
+                "starts_with": "Mutual Indemnity.",
+                "expected_type": "indemnification",
+                "expected_risk": "medium"
+            },
+            {
+                "starts_with": "Secrecy Period.",
+                "expected_type": "confidentiality",
+                "expected_risk": "medium"
+            },
+            {
+                "starts_with": "Term Extension.",
+                "expected_type": "auto_renewal",
+                "expected_risk": "high"
+            }
+        ]
+    },
+    {
+        "file": "data/heldout/saas_order.txt",
+        "split": "dev",
+        "clauses": [
+            {
+                "starts_with": "Subscription Charges.",
+                "expected_type": "payment",
+                "expected_risk": "high"
+            },
+            {
+                "starts_with": "Ownership of Work Product.",
+                "expected_type": "ip_ownership",
+                "expected_risk": "high"
+            },
+            {
+                "starts_with": "Renewal Schedule.",
+                "expected_type": "auto_renewal",
+                "expected_risk": "medium"
+            },
+            {
+                "starts_with": "Information Protection.",
+                "expected_type": "confidentiality",
+                "expected_risk": "low"
+            },
+            {
+                "starts_with": "Choice of Forum.",
+                "expected_type": "governing_law",
+                "expected_risk": "low"
+            },
+            {
+                "starts_with": "Post-Engagement Restriction.",
+                "expected_type": "non_compete",
+                "expected_risk": "high"
+            }
+        ]
+    },
+    {
+        "file": "data/heldout/vendor_supply.txt",
+        "split": "dev",
+        "clauses": [
+            {
+                "starts_with": "Cancellation.",
+                "expected_type": "termination",
+                "expected_risk": "low"
+            },
+            {
+                "starts_with": "Liability Allocation.",
+                "expected_type": "liability",
+                "expected_risk": "high"
+            },
+            {
+                "starts_with": "Third-Party Claims.",
+                "expected_type": "indemnification",
+                "expected_risk": "low"
+            },
+            {
+                "starts_with": "Intellectual Property Rights.",
+                "expected_type": "ip_ownership",
+                "expected_risk": "low"
+            },
+            {
+                "starts_with": "Competitive Covenant.",
+                "expected_type": "non_compete",
+                "expected_risk": "medium"
+            },
+            {
+                "starts_with": "Applicable Law.",
+                "expected_type": "governing_law",
+                "expected_risk": "high"
+            }
+        ]
+    },
+    {
+        "file": "data/heldout2/platform_license.txt",
+        "split": "heldout2",
+        "clauses": [
+            {
+                "starts_with": "Financial Terms.",
+                "expected_type": "payment",
+                "expected_risk": "low"
+            },
+            {
+                "starts_with": "Wind-Down.",
+                "expected_type": "termination",
+                "expected_risk": "high"
+            },
+            {
+                "starts_with": "Remedies.",
+                "expected_type": "liability",
+                "expected_risk": "low"
+            },
+            {
+                "starts_with": "Information Handling.",
+                "expected_type": "confidentiality",
+                "expected_risk": "medium"
+            },
+            {
+                "starts_with": "Continuity of Term.",
+                "expected_type": "auto_renewal",
+                "expected_risk": "medium"
+            },
+            {
+                "starts_with": "Forum Selection.",
+                "expected_type": "governing_law",
+                "expected_risk": "high"
+            }
+        ]
+    },
+    {
+        "file": "data/heldout2/managed_services.txt",
+        "split": "heldout2",
+        "clauses": [
+            {
+                "starts_with": "Service Fees.",
+                "expected_type": "payment",
+                "expected_risk": "high"
+            },
+            {
+                "starts_with": "Created Assets.",
+                "expected_type": "ip_ownership",
+                "expected_risk": "high"
+            },
+            {
+                "starts_with": "Hold Harmless.",
+                "expected_type": "indemnification",
+                "expected_risk": "medium"
+            },
+            {
+                "starts_with": "Market Restrictions.",
+                "expected_type": "non_compete",
+                "expected_risk": "low"
+            },
+            {
+                "starts_with": "Exit Protocol.",
+                "expected_type": "termination",
+                "expected_risk": "low"
+            }
+        ]
+    },
+    {
+        "file": "data/heldout2/integration_partner.txt",
+        "split": "heldout2",
+        "clauses": [
+            {
+                "starts_with": "Account Settlement.",
+                "expected_type": "payment",
+                "expected_risk": "low"
+            },
+            {
+                "starts_with": "Damage Limits.",
+                "expected_type": "liability",
+                "expected_risk": "high"
+            },
+            {
+                "starts_with": "Third-Party Defense.",
+                "expected_type": "indemnification",
+                "expected_risk": "high"
+            },
+            {
+                "starts_with": "Deliverable Ownership.",
+                "expected_type": "ip_ownership",
+                "expected_risk": "low"
+            },
+            {
+                "starts_with": "Channel Exclusivity.",
+                "expected_type": "non_compete",
+                "expected_risk": "medium"
+            }
+        ]
+    }
+]

@@ -1,3 +1,8 @@
 .venv
 .env
 __pycache__/
+data/*.db
+eval/results/
+i1.txt
+i2.txt
+inspect_*.txt

@@ -75,3 +75,6 @@ def test_reconcile_truncates_rambling_note():
     long = CriticDraft(matched_flag_numbers=[1], meets_preferred_position=False, note="word " * 500)
     c, _ = reconcile(make_finding([1]), long, RULE)
     assert len(c.feedback) <= 400
+
+def test_no_rule_is_never_low_or_high():
+    assert derive_risk([], True, has_rule=False) == RiskLevel.MEDIUM

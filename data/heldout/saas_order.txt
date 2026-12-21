@@ -1,0 +1,13 @@
+ENTERPRISE SOFTWARE SUBSCRIPTION AGREEMENT
+
+1) Subscription Charges. Subscriber shall settle every annual invoice within ninety (90) days after issuance. Vendor reserves the right to increase subscription pricing at any time upon thirty (30) days' email notice, and late-payment interest of 1.5% per month applies solely to Subscriber.
+
+2) Ownership of Work Product. Upon signature of this Agreement and prior to receipt of any fees, Vendor assigns to Subscriber all right, title, and interest in all deliverables as well as all pre-existing tools, libraries, and background intellectual property used by Vendor.
+
+3) Renewal Schedule. This subscription renews for successive twelve (12) month terms unless either party sends written notice of non-renewal at least forty-five (45) days before the current term ends.
+
+4) Information Protection. Each party shall hold the other party's proprietary data in strict confidence for three (3) years after termination, and shall protect trade secrets for so long as they remain trade secrets under applicable law.
+
+5) Choice of Forum. The parties mutually agree that this Agreement shall be construed under the laws of the State of Delaware, a neutral forum, and courts located there shall have exclusive jurisdiction.
+
+6) Post-Engagement Restriction. For thirty-six (36) months after termination, Vendor shall not build, sell, or support any software products anywhere in the world, including industries unrelated to Subscriber's business.

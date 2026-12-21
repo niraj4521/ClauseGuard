@@ -1,3 +1,5 @@
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import Command
 from app.graph.builder import build_graph
 from app.graph.clause_graph import MAX_ATTEMPTS, make_clause_graph
 from app.schemas import (
@@ -103,7 +105,9 @@ def test_full_graph_fans_out_and_builds_report():
         FindingDraft: [finding()],
         CriticDraft: [critique(Verdict.APPROVED)],
     })
-    result = build_graph(llm).invoke({"review_id": "t1", "document_text": "Unlimited liability. Pay in 90 days."})
+    result = build_graph(llm, require_approval=False).invoke(
+        {"review_id": "t1", "document_text": "Unlimited liability. Pay in 90 days."}
+    )
     assert set(result["findings"]) == {"c1", "c2"}
     assert "Contract Risk Report" in result["report"]
     assert "[UNVERIFIED]" not in result["report"]
@@ -114,3 +118,76 @@ def test_full_graph_stops_on_extraction_error():
     result = build_graph(llm).invoke({"review_id": "t2", "document_text": "x"})
     assert result.get("error")
     assert not result.get("findings")
+
+
+def hitl_llm():
+    return ScriptedLLM({
+        ClauseExtraction: [ClauseExtraction(clauses=[
+            ClauseDraft(text="Unlimited liability.", clause_type=ClauseType.LIABILITY),
+        ])],
+        FindingDraft: [finding()],
+        CriticDraft: [critique(Verdict.APPROVED)],
+    })
+
+
+def test_graph_pauses_for_approval_then_resumes():
+    g = build_graph(hitl_llm(), checkpointer=InMemorySaver())
+    cfg = {"configurable": {"thread_id": "t1"}}
+    g.invoke({"review_id": "t1", "document_text": "Unlimited liability."}, cfg)
+    assert g.get_state(cfg).next == ("human_approval",)
+    out = g.invoke(Command(resume={"approved": True, "comment": "ok"}), cfg)
+    assert "Contract Risk Report" in out["report"]
+
+
+def test_rejection_ends_without_report():
+    g = build_graph(hitl_llm(), checkpointer=InMemorySaver())
+    cfg = {"configurable": {"thread_id": "t2"}}
+    g.invoke({"review_id": "t2", "document_text": "Unlimited liability."}, cfg)
+    out = g.invoke(Command(resume={"approved": False, "comment": "no"}), cfg)
+    assert not out.get("report")
+    assert out["human_decision"].approved is False
+
+
+class FailingThenOk(ScriptedLLM):
+    """Raises on the first `fail_times` assessor calls, then behaves like ScriptedLLM."""
+
+    def __init__(self, script, fail_times):
+        super().__init__(script)
+        self.fail_times = fail_times
+
+    def with_structured_output(self, schema):
+        base = super().with_structured_output(schema)
+        outer = self
+
+        class _S:
+            def invoke(self, messages):
+                if schema is FindingDraft and outer.fail_times > 0:
+                    outer.fail_times -= 1
+                    raise RuntimeError("boom")
+                return base.invoke(messages)
+
+        return _S()
+
+
+def flaky(fail_times):
+    return FailingThenOk({
+        ClauseExtraction: [ClauseExtraction(clauses=[
+            ClauseDraft(text="Unlimited liability.", clause_type=ClauseType.LIABILITY),
+        ])],
+        FindingDraft: [finding()],
+        CriticDraft: [critique(Verdict.APPROVED)],
+    }, fail_times)
+
+
+def test_transient_failure_is_retried_and_succeeds():
+    g = build_graph(flaky(1), require_approval=False, retry_backoff_s=0)
+    out = g.invoke({"review_id": "r", "document_text": "Unlimited liability."})
+    assert out["findings"]["c1"].confidence > 0
+    assert "[UNVERIFIED]" not in out["report"]
+
+
+def test_persistent_failure_degrades_to_manual_review():
+    g = build_graph(flaky(99), require_approval=False, retry_backoff_s=0)
+    out = g.invoke({"review_id": "r", "document_text": "Unlimited liability."})
+    assert out["findings"]["c1"].confidence == 0.0
+    assert "[UNVERIFIED]" in out["report"]

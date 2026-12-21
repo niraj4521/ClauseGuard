@@ -26,11 +26,14 @@ class Verdict(StrEnum):
     APPROVED = "approved"
     REVISE = "revise"
 
-class ClauseLabels(BaseModel):
-    labels: list[ClauseType] = Field(
-        description="One clause type per numbered section, in the same order"
-    )
+class SectionLabel(BaseModel):
+    section: int = Field(ge=1, description="Section number shown in square brackets")
+    clause_type: ClauseType
 
+
+class ClauseLabels(BaseModel):
+    labels: list[SectionLabel]
+    
 # ---- Clause extraction -------------------------------------------------
 
 class ClauseDraft(BaseModel):

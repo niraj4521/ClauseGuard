@@ -1,0 +1,11 @@
+MANAGED OPERATIONS STATEMENT OF WORK
+
+Service Fees. Client must remit all invoiced amounts within ninety-five (95) calendar days of billing. Operator may raise monthly rates at any time on fifteen days' notice, and overdue balances accrue penalty charges against Client only.
+
+Created Assets. Immediately upon execution of this document and before any fees are paid, Operator assigns to Client all rights in custom scripts as well as Operator's pre-existing diagnostic utilities and background code.
+
+Hold Harmless. Each party agrees to defend and reimburse the other for both third-party claims and direct contract-breach damages caused by the indemnifying party's willful acts, capped mutually at fees paid in the prior year and excluding the indemnified party's own negligence.
+
+Market Restrictions. For nine (9) months after this engagement concludes, Operator will not market competing managed-database services within the specific metropolitan area where Client's primary data center is located.
+
+Exit Protocol. Either party may end this engagement without cause by giving forty-five (45) days' written notice to the other, with no cancellation fee owed by either side.

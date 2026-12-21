@@ -79,7 +79,7 @@ def make_clause_graph(llm):
             clause_id=clause.id,
             rule_id=rule.id if rule else None,
             matched_red_flags=matched,
-            risk=derive_risk(matched, draft.meets_preferred_position),
+            risk=derive_risk(matched, draft.meets_preferred_position, rule is not None),
         )
         return {"finding": finding, "attempts": state.get("attempts", 0) + 1}
 

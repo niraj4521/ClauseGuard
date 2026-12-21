@@ -1,0 +1,11 @@
+SYSTEMS INTEGRATION PARTNER AGREEMENT
+
+1) Account Settlement. Partner shall pay all undisputed statements within thirty (30) days of receipt. Pricing remains fixed throughout the term unless both parties sign a written fee schedule update.
+
+2) Damage Limits. Company's total exposure is capped at one thousand dollars, whereas Partner bears unlimited responsibility for all claims, including indirect, consequential, and lost-revenue damages.
+
+3) Third-Party Defense. Partner alone shall defend and cover Company against all claims, without any dollar cap, even where the loss results from Company's own negligence.
+
+4) Deliverable Ownership. Each party keeps full title to all background tools and materials it owned before this Agreement. Title to custom integration code transfers to Partner only after Company receives full payment.
+
+5) Channel Exclusivity. For twelve (12) months after this Agreement expires, Partner shall not sell competing integration connectors across North America and Europe, even in countries where Company has no customers, though the restriction is limited strictly to integration connectors.
