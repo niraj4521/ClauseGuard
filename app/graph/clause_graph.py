@@ -11,6 +11,7 @@ from app.graph.scoring import derive_risk, escalate, reconcile, resolve_flags
 from app.schemas import (
     Clause, CriticDraft, Finding, FindingDraft, PlaybookRule, Verdict,
 )
+from app.security import sanitize_untrusted
 
 
 
@@ -64,12 +65,12 @@ def make_clause_graph(llm):
         clause = state["clause"]
         rule = get_rule(clause.clause_type)
         human = (
-            f"<clause type='{clause.clause_type.value}'>\n{clause.text}\n</clause>\n"
+            f"<clause type='{clause.clause_type.value}'>\n{sanitize_untrusted(clause.text)}\n</clause>\n"
             f"<playbook_rule>\n{format_rule(rule)}\n</playbook_rule>"
         )
         if state.get("feedback"):
             human += (
-                f"\n<reviewer_feedback>\n{state['feedback']}\n</reviewer_feedback>\n"
+                f"\n<reviewer_feedback>\n{sanitize_untrusted(state['feedback'])}\n</reviewer_feedback>\n"
                 "Revise your assessment to address the feedback."
             )
         draft = assess_llm.invoke([("system", ASSESS_SYSTEM), ("human", human)])
@@ -87,7 +88,7 @@ def make_clause_graph(llm):
         clause, finding = state["clause"], state["finding"]
         rule = get_rule(clause.clause_type)
         human = (
-            f"<clause>\n{clause.text}\n</clause>\n"
+            f"<clause>\n{sanitize_untrusted(clause.text)}\n</clause>\n"
             f"<playbook_rule>\n{format_rule(rule)}\n</playbook_rule>"
         )
         draft = critic_llm.invoke([("system", CRITIC_SYSTEM), ("human", human)])

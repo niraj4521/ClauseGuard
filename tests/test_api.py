@@ -12,6 +12,12 @@ from tests.test_graph import ScriptedLLM, critique, finding
 
 DOC = b"AGREEMENT\n\n1. Liability. Unlimited liability.\n\n2. Payment. Pay in 90 days.\n"
 
+from pydantic import SecretStr
+
+from app.config import Settings, get_settings
+from app.limits import SlidingWindowLimiter
+from app.main import app, get_graph, get_limiter, get_store
+
 
 @pytest.fixture
 def client(tmp_path):
@@ -24,6 +30,8 @@ def client(tmp_path):
     store = ReviewStore(str(tmp_path / "reviews.db"))
     app.dependency_overrides[get_graph] = lambda: graph
     app.dependency_overrides[get_store] = lambda: store
+    app.dependency_overrides[get_settings] = lambda: Settings(_env_file=None)
+    app.dependency_overrides[get_limiter] = lambda: SlidingWindowLimiter(100)
     yield TestClient(app)
     app.dependency_overrides.clear()
 
@@ -77,3 +85,27 @@ def test_unsupported_file_type_is_422(client):
 def test_invalid_decision_body_is_422(client):
     rid = upload(client).json()["review_id"]
     assert client.post(f"/reviews/{rid}/decision", json={"comment": "x"}).status_code == 422
+
+FILES = {"file": ("c.txt", DOC, "text/plain")}
+
+
+def test_api_key_enforced_when_configured(client):
+    app.dependency_overrides[get_settings] = lambda: Settings(
+        _env_file=None, demo_api_key=SecretStr("s3cret")
+    )
+    assert client.post("/reviews", files=FILES).status_code == 401
+    assert client.post("/reviews", files=FILES, headers={"X-API-Key": "wrong"}).status_code == 401
+    assert client.post("/reviews", files=FILES, headers={"X-API-Key": "s3cret"}).status_code == 202
+    assert client.get("/health").status_code == 200  # liveness stays open
+
+
+def test_rate_limit_returns_429(client):
+    limiter = SlidingWindowLimiter(1)
+    app.dependency_overrides[get_limiter] = lambda: limiter
+    assert client.post("/reviews", files=FILES).status_code == 202
+    assert client.post("/reviews", files=FILES).status_code == 429
+
+
+def test_busy_server_returns_503(client):
+    app.dependency_overrides[get_settings] = lambda: Settings(_env_file=None, max_active_reviews=0)
+    assert client.post("/reviews", files=FILES).status_code == 503

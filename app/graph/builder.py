@@ -11,6 +11,7 @@ from app.graph.nodes import make_extract_clauses
 from app.graph.report import build_report
 from app.graph.state import ReviewState
 from app.schemas import HumanDecision, RiskLevel, Verdict
+from app.logging_config import log_event
 
 LOW_CONFIDENCE = 0.6
 
@@ -23,7 +24,15 @@ def fan_out(state: ReviewState):
     if state.get("error"):
         return END
     return [
-        Send("review_clause", {"clause": c, "feedback": None, "attempts": 0})
+        Send(
+            "review_clause",
+            {
+                "clause": c,
+                "feedback": None,
+                "attempts": 0,
+                "review_id": state.get("review_id"),
+            },
+        )
         for c in state["clauses"]
     ]
 
@@ -97,18 +106,29 @@ def build_graph(llm, checkpointer=None, require_approval=True, retry_backoff_s: 
 
     def review_clause(payload: dict) -> dict:
         clause = payload["clause"]
+        review_id = payload.get("review_id")
+        sub_input = {k: v for k, v in payload.items() if k != "review_id"}
+        t0 = time.perf_counter()
         for attempt in range(CLAUSE_RETRIES + 1):
             try:
-                out = clause_graph.invoke(payload)
+                out = clause_graph.invoke(sub_input)
+                log_event(
+                    log, "clause_reviewed", review_id=review_id, clause_id=clause.id,
+                    clause_type=clause.clause_type.value, risk=out["finding"].risk.value,
+                    attempts=out["attempts"], seconds=round(time.perf_counter() - t0, 1),
+                )
                 return {
                     "findings": {clause.id: out["finding"]},
                     "critiques": {clause.id: out["critique"]},
                     "attempts": {clause.id: out["attempts"]},
                 }
             except Exception:
-                log.exception("clause %s failed (try %d/%d)", clause.id, attempt + 1, CLAUSE_RETRIES + 1)
+                log.exception("clause_attempt_failed", extra={"ctx": {
+                    "review_id": review_id, "clause_id": clause.id,
+                    "try": attempt + 1, "of": CLAUSE_RETRIES + 1}})
                 if attempt < CLAUSE_RETRIES:
                     time.sleep(retry_backoff_s * (attempt + 1))
+        log_event(log, "clause_failed", logging.ERROR, review_id=review_id, clause_id=clause.id)
         return _failed_review(clause)
 
     def human_approval(state: ReviewState) -> dict:

@@ -6,7 +6,7 @@ from app.ingest import load_document
 from app.llm import get_llm
 
 path = Path(sys.argv[1])
-result = build_graph(get_llm()).invoke(
+result = build_graph(get_llm(), require_approval=False).invoke(
     {"review_id": "inspect", "document_text": load_document(path)},
     config={"max_concurrency": 1},
 )

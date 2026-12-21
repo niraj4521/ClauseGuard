@@ -3,6 +3,7 @@ import logging
 from app.clauses import appears_in, find_heading, split_numbered, type_from_heading
 from app.graph.state import ReviewState
 from app.schemas import Clause, ClauseExtraction, ClauseLabels, ClauseType
+from app.security import sanitize_untrusted
 
 EXTRACT_SYSTEM = """You extract clauses from a legal contract.
 
@@ -32,7 +33,9 @@ def make_extract_clauses(llm):
 
         llm_labels: dict[int, ClauseType] = {}
         if todo:
-            numbered = "\n\n".join(f"[{i}] {sections[i - 1]}" for i in todo)
+            numbered = "\n\n".join(
+                f"[{i}] {sanitize_untrusted(sections[i - 1])}" for i in todo
+            )
             result = labeler.invoke(
                 [("system", LABEL_SYSTEM), ("human", f"<sections>\n{numbered}\n</sections>")]
             )
@@ -51,7 +54,8 @@ def make_extract_clauses(llm):
 
     def from_llm(document: str) -> list[Clause]:
         result = extractor.invoke(
-            [("system", EXTRACT_SYSTEM), ("human", f"<contract>\n{document}\n</contract>")]
+            [("system", EXTRACT_SYSTEM),
+             ("human", f"<contract>\n{sanitize_untrusted(document)}\n</contract>")]
         )
         drafts = [d for d in result.clauses if appears_in(d.text, document)]
         return [Clause(id=f"c{i}", **d.model_dump()) for i, d in enumerate(drafts, 1)]

@@ -14,6 +14,11 @@ class Settings(BaseSettings):
     ollama_num_predict: int = 2048
     ollama_api_key: SecretStr | None = None  # only for Ollama cloud
 
+    demo_api_key: SecretStr | None = None    # if set, /reviews endpoints require X-API-Key
+    rate_limit_per_hour: int = 20            # uploads per client IP per hour
+    max_active_reviews: int = 2              # concurrent reviews using the LLM
+    log_level: str = "INFO"
+
 
 @lru_cache
 def get_settings() -> Settings:
