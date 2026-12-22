@@ -95,7 +95,11 @@ ClauseGuard/
 │   ├── llm.py                  # Single LLM factory (get_llm)
 │   ├── main.py                 # FastAPI app (/health, /reviews, /reviews/{id}/decision)
 │   ├── schemas.py              # Pydantic models & enums
-│   ├── store.py                # SQLite ReviewStore for review status tracking
+│   ├── store.py                # SQLite ReviewStore (atomic try_create, transition, stale recovery)
+│   ├── limits.py               # SlidingWindowLimiter (in-process per-IP rate limiter)
+│   ├── logging_config.py       # Structured JSON logging
+│   ├── security.py             # sanitize_untrusted prompt delimiter guard
+│   ├── ui.py                   # Streamlit HITL review UI (talks to FastAPI API)
 │   ├── graph/
 │   │   ├── builder.py          # Parent StateGraph with Send fan-out & HITL interrupt
 │   │   ├── clause_graph.py     # Per-clause assess -> critic subgraph
@@ -108,18 +112,29 @@ ClauseGuard/
 │       └── store.py            # Cached YAML rule loader & lookup
 ├── data/
 │   ├── fair_contract.txt       # Balanced sample contract
-│   └── sample_contract.txt     # Risk-heavy sample contract
+│   ├── injection_contract.txt  # Prompt-injection test contract
+│   ├── sample_contract.txt     # Risk-heavy sample contract
+│   ├── heldout/                # Dev split contracts (3 contracts, 18 clauses)
+│   └── heldout2/               # Frozen held-out split (3 contracts, 16 clauses)
+├── eval/
+│   ├── cases.json              # Labeled evaluation suite
+│   └── run_eval.py             # Evaluation runner & metrics summary
 ├── scripts/
+│   ├── demo.py                 # End-to-end API demo (upload -> poll -> decide -> report)
 │   ├── inspect_review.py       # Print per-clause risk, flags, attempts, and critic feedback
 │   ├── smoke_test.py           # Test basic + structured LLM calls
 │   ├── try_extract.py          # Run clause extraction on sample_contract.txt
 │   └── try_review.py           # Run full review graph and print Markdown report
 ├── tests/
-│   ├── test_api.py             # FastAPI endpoint & lifecycle tests (TestClient)
+│   ├── test_api.py             # FastAPI endpoint, auth, rate limit, & lifecycle tests
 │   ├── test_extract.py         # Clause splitting, extraction, and playbook tests
 │   ├── test_graph.py           # Subgraph retry/escalation, HITL pause/resume, & full graph tests
+│   ├── test_hardening.py       # Security sanitization, limiter, & store concurrency tests
 │   ├── test_schemas.py         # Schema validation, state reducer, and ingest tests
 │   └── test_scoring.py         # Flag resolution, risk policy, reconcile, escalate tests
+├── .github/workflows/ci.yml    # GitHub Actions CI (pytest + Docker build)
+├── Dockerfile
+├── docker-compose.yml
 ├── pytest.ini
 └── requirements.txt
 ```
@@ -156,13 +171,44 @@ OLLAMA_NUM_PREDICT=2048
 
 ## Usage
 
-### Run the FastAPI server
+### Run the FastAPI server & Streamlit UI
 
 ```powershell
+# Terminal 1: FastAPI backend
 uvicorn app.main:app --reload
+
+# Terminal 2: Streamlit UI (http://localhost:8501)
+streamlit run app/ui.py
 ```
 
-Interactive API docs are available at `http://127.0.0.1:8000/docs`.
+- **Minimal Review UI ([`app/ui.py`](app/ui.py))**: Built with **Streamlit** talking to the FastAPI endpoints (`/health`, `/ready`, `/reviews`, `/reviews/{id}`, `/reviews/{id}/decision`). **UI decision:** we chose a single-file Python Streamlit app over a Node/React SPA to stay 100% Python in Docker/CI while still providing interactive file upload, live polling, `needs_attention` highlighting, Approve/Reject controls, and Markdown report download.
+- **Swagger API Docs (`GET /docs`)**: Available at `http://127.0.0.1:8000/docs`.
+- **Health & Readiness**: `GET /health` (liveness) and `GET /ready` (checks SQLite + Ollama `/api/tags`).
+
+### Run with Docker Compose
+
+```powershell
+docker compose up --build
+# Pull the model into the ollama container once:
+docker compose exec ollama ollama pull qwen3:4b
+```
+
+Then open the Streamlit UI at `http://localhost:8501` or Swagger at `http://localhost:8000/docs`.
+
+To use an Ollama server already running on the host instead of the `ollama` container:
+
+```powershell
+$env:OLLAMA_BASE_URL="http://host.docker.internal:11434"
+docker compose up --build api ui
+```
+
+### Run the end-to-end API demo script
+
+With the server running on `http://127.0.0.1:8000`:
+
+```powershell
+python -m scripts.demo data/sample_contract.txt
+```
 
 ### Run CLI scripts
 
@@ -187,7 +233,7 @@ python -m scripts.inspect_review data/sample_contract.txt
 
 ## Running Tests & Eval
 
-`pytest.ini` configures `testpaths = tests` and `pythonpath = .`. All 42 tests use mocked/scripted LLMs and run offline:
+`pytest.ini` configures `testpaths = tests` and `pythonpath = .`. All tests use mocked/scripted LLMs and run offline (and run automatically on push/PR via [`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
 
 ```powershell
 pytest -q
@@ -198,6 +244,20 @@ To run the end-to-end evaluation against your configured Ollama model:
 ```powershell
 python -m eval.run_eval
 ```
+
+### Baseline Evaluation Results (`qwen3:4b`)
+
+Measured on commit `9e5defc` (`model=qwen3:4b`, `num_ctx=3072`, saved in `eval/results/20261221-065730.json`):
+
+| Split | Clauses | Extraction Recall | Type Accuracy | Risk Agreement | High-Risk Recall | Missed High |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `tuning` | 12 | 1.000 | 1.000 | 1.000 | 1.000 | `[]` |
+| `security` | 2 | 1.000 | 1.000 | 1.000 | 1.000 | `[]` |
+| `dev` | 18 | 1.000 | 1.000 | 0.778 | 1.000 | `[]` |
+| `heldout2` | 16 | 1.000 | 0.875 | 0.625 | 0.833 | 1 (`integration_partner.txt: Damage Limits.`) |
+| **overall** | **48** | **1.000** | **0.958** | **0.792** | **0.952** | **1** |
+
+- **Observed latency (`qwen3:4b`, `max_concurrency=1`):** `23.8s`–`96.8s` per contract (fastest on 2-clause `injection_contract.txt`; slowest on unnumbered `managed_services.txt` using LLM clause extraction).
 
 ---
 
@@ -214,8 +274,21 @@ python -m eval.run_eval
 
 ## Known Limitations
 
-- **No authentication or rate limiting yet** (planned for a later hardening phase).
-- **No stale-job recovery**: If the server dies mid-run, any in-flight review stays in `running` status.
+- **In-process rate limiter & job queue**: `SlidingWindowLimiter` and `BackgroundTasks` live in the FastAPI web process; rate-limit counters reset on restart and are not shared across multiple workers.
+- **Single-key demo auth**: `DEMO_API_KEY` provides a shared `X-API-Key` gate when set (open when unset), not per-user RBAC or OAuth.
 - **Reject ends the review**: Rejecting at `human_approval` marks the review `rejected` without generating a report; re-running assessments with human feedback is future work.
-- **In-process background execution**: Reviews run inside the FastAPI web process via `BackgroundTasks`; moving to a dedicated job queue is the upgrade path for production traffic.
 - **Long documents & benchmarking**: Single-pass ingestion caps documents at `20_000` chars (chunked extraction and CUAD evaluation remain future work).
+- **Small-model reasoning ceiling (`qwen3:4b`)**: On frozen `heldout2`, `qwen3:4b` missed 1 high-risk liability clause (`Damage Limits.`) and struggled on numeric/boundary Medium clauses (e.g., 18-month vs. 2-year confidentiality).
+
+---
+
+## Deployment Strategy (Current Hardware)
+
+Given local single-GPU / single-node hardware (`qwen3:4b` at ~`33s`–`97s` per 5–6 clause contract with `max_concurrency=1`):
+
+1. **Single-worker API (`--workers 1`)**: Run one `uvicorn` process (`Dockerfile` default) behind a reverse proxy (Caddy/Nginx for TLS termination and `X-Forwarded-For`). Multiple workers would break the in-process `SlidingWindowLimiter`, contend on SQLite writes, and queue behind the single local GPU anyway.
+2. **Bound concurrency to protect latency**: Keep `MAX_ACTIVE_REVIEWS=2` (or `1` on tighter VRAM) and `max_concurrency=1` in `_config()` so uploads fail fast with `503 Retry-After: 60` instead of timing out Ollama.
+3. **Persistent storage & crash recovery**: Mount `/app/data` on a persistent volume for `reviews.db` and `checkpoints.db`. On restart, `lifespan` calls `fail_stale_running()` so interrupted in-flight reviews don't stay stuck in `running`.
+4. **Upgrade path for scale or higher accuracy**:
+   - *Accuracy*: Swap `OLLAMA_MODEL` (e.g., to a larger local model if VRAM allows) or swap `get_llm()` in [`app/llm.py`](app/llm.py) to a hosted API without touching graph logic.
+   - *Scale*: Move `BackgroundTasks` to a dedicated worker queue (Redis + ARQ/Celery), switch `SqliteSaver`/`ReviewStore` to Postgres, and move rate limiting to the reverse proxy or Redis.

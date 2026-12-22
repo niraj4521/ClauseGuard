@@ -77,7 +77,7 @@ def require_api_key(
     settings: Settings = Depends(get_settings),
 ) -> None:
     expected = settings.demo_api_key
-    if expected is None:  # local development: open
+    if expected is None or not expected.get_secret_value():  # local development: open
         return
     if not x_api_key or not secrets.compare_digest(
         x_api_key.encode(), expected.get_secret_value().encode()

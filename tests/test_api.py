@@ -99,6 +99,13 @@ def test_api_key_enforced_when_configured(client):
     assert client.get("/health").status_code == 200  # liveness stays open
 
 
+def test_empty_api_key_leaves_endpoints_open(client):
+    app.dependency_overrides[get_settings] = lambda: Settings(
+        _env_file=None, demo_api_key=SecretStr("")
+    )
+    assert client.post("/reviews", files=FILES).status_code == 202
+
+
 def test_rate_limit_returns_429(client):
     limiter = SlidingWindowLimiter(1)
     app.dependency_overrides[get_limiter] = lambda: limiter
