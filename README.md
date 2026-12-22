@@ -80,7 +80,7 @@ ClauseGuard is an LLM-powered contract risk review service and pipeline built wi
 
 - Helper scripts in [`scripts/`](scripts/) for smoke-testing LLM calls, clause extraction, full contract review, and per-clause critic inspection.
 - Evaluation harness in [`eval/`](eval/) ([`eval/run_eval.py`](eval/run_eval.py), [`eval/cases.json`](eval/cases.json)) with `tuning`, `security`, `dev`, and `heldout2` splits, tracking extraction recall, type accuracy, risk agreement, high-risk recall, and `missed_high`.
-- 42 unit, graph, and API tests in [`tests/`](tests/) using `ScriptedLLM` and `InMemorySaver` (no live LLM calls required).
+- 52 unit, graph, and API tests in [`tests/`](tests/) using `ScriptedLLM` and `InMemorySaver` (no live LLM calls required).
 
 ---
 

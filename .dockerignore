@@ -1,0 +1,13 @@
+.venv
+.git
+.pytest_cache
+__pycache__
+*.pyc
+.env
+data/*.db
+eval/results
+i1.txt
+i2.txt
+inspect_*.txt
+fair_report.txt
+report.txt
